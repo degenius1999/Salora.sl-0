@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#163a8a" />
+  <title>Salora Portal — Online Marketplace & Host Hub</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <style>
+    :root {
+      --royal: #163a8a;
+      --royal-dark: #0b1936;
+      --gold: #f59e0b;
+      --gold-dark: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #15803d;
+      --warn: #b45309;
+      --err: #b91c1c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* Top Bar */
+    .topbar {
+      background: linear-gradient(135deg, var(--royal-dark), var(--royal));
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: var(--gold);
+      color: var(--royal-dark);
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .status-pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.14);
+    }
+    .status-pill.offline { background: #991b1b; color: #fff; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 600;
+      font-size: 13px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    button:hover { opacity: 0.92; }
+    button:active { transform: scale(0.99); }
+    .btn-gold { background: var(--gold); color: var(--royal-dark); }
+    .btn-royal { background: var(--royal); color: #fff; }
+    .btn-outline { background: #fff; color: var(--royal); border: 1px solid var(--royal); }
+    .btn-light { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+    .broadcast-bar {
+      background: #fef3c7;
+      color: #78350f;
+      border-bottom: 1px solid #fcd34d;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Main Layout */
+    .layout {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .sidebar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      height: fit-content;
+    }
+    .sidebar-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 10px 6px 6px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .nav-btn.active { background: var(--royal); color: #fff; }
+    .nav-btn:not(.active):hover { background: #f1f5f9; }
+
+    .workspace { display: flex; flex-direction: column; gap: 16px; }
+
+    .phone-frame {
+      max-width: 440px;
+      width: 100%;
+      margin: 0 auto;
+      background: var(--card);
+      border: 2px solid #cbd5e1;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
+    }
+    .phone-header {
+      background: var(--royal);
+      color: #fff;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .phone-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; min-height: 460px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 560px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+    }
+    label { font-size: 12px; font-weight: 600; color: #334155; display: block; margin-bottom: 4px; }
+    .field { margin-bottom: 10px; }
+
+    .prod-img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #e2e8f0;
+    }
+    .thumb-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .thumb-item {
+      width: 84px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+      background: #f8fafc;
+      font-size: 10px;
+      text-align: center;
+    }
+    .thumb-item img { width: 100%; height: 54px; object-fit: cover; border-radius: 5px; }
+    .thumb-actions { display: flex; justify-content: space-between; gap: 2px; margin-top: 4px; }
+
+    .agent-box {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-ok { background: #dcfce7; color: var(--ok); }
+    .badge-warn { background: #fef3c7; color: var(--warn); }
+    .badge-royal { background: #dbeafe; color: var(--royal); }
+
+    .features-strip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+    .feature-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 460px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .stack > * + * { margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">SALORA</div>
+      <div>
+        <div style="font-weight:700;font-size:15px;">Salora Online Portal</div>
+        <div class="muted" style="color:#cbd5e1;">Freetown &amp; Sierra Leone Marketplace</div>
+      </div>
+      <span id="onlineStatus" class="status-pill">Checking...</span>
+    </div>
+
+    <div class="top-actions">
+      <button id="installAppBtn" class="btn-gold">Install App</button>
+      <button class="btn-light" onclick="goScreen('viral')">Viral Feed</button>
+      <button class="btn-light" onclick="goScreen('account')">Business Account</button>
+      <button class="btn-gold" onclick="goScreen('host')">Host Hub</button>
+    </div>
+  </header>
+
+  <div id="broadcastBanner" class="broadcast-bar"></div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">Customer Journey (1–10)</div>
+      <div id="journeyNav"></div>
+
+      <div class="sidebar-title">More &amp; Business Sections</div>
+      <div id="extraNav"></div>
+    </aside>
+
+    <main class="workspace">
+      <div class="phone-frame">
+        <div class="phone-header">
+          <div>
+            <div id="screenTitle" style="font-weight:700;font-size:14px;">Screen</div>
+            <div id="screenSubtitle" style="font-size:11px;color:#dbeafe;"></div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-light btn-sm" onclick="prevScreen()">◀</button>
+            <button class="btn-light btn-sm" onclick="nextScreen()">▶</button>
+          </div>
+        </div>
+        <div id="phoneBody" class="phone-body"></div>
+      </div>
+
+      <section class="features-strip" aria-label="Key Features of Salora">
+        <div class="feature-box"><strong>Wide Range</strong><div class="muted">Phones, electronics, fashion &amp; services</div></div>
+        <div class="feature-box"><strong>Fast Delivery</strong><div class="muted">Riders across Freetown &amp; districts</div></div>
+        <div class="feature-box"><strong>Mobile Money</strong><div class="muted">Cash, Orange Money &amp; Afrimoney</div></div>
+        <div class="feature-box"><strong>Viral &amp; Public</strong><div class="muted">Posts go viral for all visitors</div></div>
+        <div class="feature-box"><strong>Business Verified</strong><div class="muted">Host-reviewed business accounts</div></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Install App Guide Modal -->
+  <div id="installModal" class="modal-backdrop" onclick="if(event.target===this)closeInstallModal()">
+    <div class="modal-card stack">
+      <div class="row-between">
+        <h3>Install Salora App</h3>
+        <button class="btn-outline btn-sm" onclick="closeInstallModal()">Close</button>
+      </div>
+      <p id="installModalText" class="muted" style="font-size:13px;color:var(--text);">
+        To install Salora directly on your phone or computer, open this page over HTTPS (such as GitHub Pages).
+      </p>
+      <div class="card" style="background:#f8fafc;">
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px;">On Android / Chrome:</div>
+        <div class="muted">Tap <strong>Install App</strong> above or open the browser menu (⋮) → <strong>Install app</strong> / <strong>Add to Home screen</strong>.</div>
+      </div>
+      <div class="card" style="background:#f8fafc;">
+        <div style="font-weight:700;font-size:13px;margin-bottom:4px;">On iPhone / Safari:</div>
+        <div class="muted">Tap <strong>Share</strong> → <strong>Add to Home Screen</strong>.</div>
+      </div>
+      <button class="btn-royal" onclick="closeInstallModal()">Got It</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'salora_portal_state_v1';
+
+    const DEFAULT_STATE = {
+      currentScreen: 'home',
+      selectedProductId: 'p1',
+      searchQuery: '',
+      categoryFilter: 'All',
+      guestBrowsing: true,
+      businessSession: null,
+      hostSettings: {
+        viralEnabled: true,
+        requireBusinessForSelling: true,
+        broadcastMessage: 'Welcome to Salora Online Portal — Viral posts are live for everyone!'
+      },
+      businesses: [
+        {
+          id: 'biz-1',
+          businessName: 'Tech World Freetown',
+          ownerName: 'Alhaji Kamara',
+          phone: '+232 76 123456',
+          category: 'Phones & Gadgets',
+          agentCode: 'OM-SL-8841 / AFM-SL-4410',
+          verified: true
+        },
+        {
+          id: 'biz-2',
+          businessName: 'KME Style & Audio Hub',
+          ownerName: 'Kadie Mansaray',
+          phone: '+232 78 552190',
+          category: 'Fashion & Electronics',
+          agentCode: 'OM-SL-9920 / AFM-SL-3108',
+          verified: false
+        }
+      ],
+      products: [
+        {
+          id: 'p1',
+          name: 'iPhone 14 Pro 128GB',
+          price: 12500,
+          category: 'Phones & Gadgets',
+          sellerName: 'Tech World Freetown',
+          agentCode: 'OM-SL-8841 / AFM-SL-4410',
+          stock: 6,
+          viral: true,
+          views: 420,
+          image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240'%3E%3Crect width='400' height='240' fill='%23163a8a'/%3E%3Crect x='145' y='30' width='110' height='180' rx='18' fill='%23f59e0b'/%3E%3Ctext x='200' y='125' text-anchor='middle' fill='%230b1936' font-family='Arial' font-size='16' font-weight='bold'%3EiPhone 14 Pro%3C/text%3E%3C/svg%3E",
+          gallery: []
+        },
+        {
+          id: 'p2',
+          name: 'Samsung Smart TV 43"',
+          price: 4099,
+          category: 'Electronics',
+          sellerName: 'Tech World Freetown',
+          agentCode: 'OM-SL-8841 / AFM-SL-4410',
+          stock: 9,
+          viral: true,
+          views: 285,
+          image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240'%3E%3Crect width='400' height='240' fill='%230f172a'/%3E%3Crect x='65' y='35' width='270' height='145' rx='8' fill='%233b82f6'/%3E%3Crect x='185' y='180' width='30' height='22' fill='%2394a3b8'/%3E%3Ctext x='200' y='112' text-anchor='middle' fill='%23ffffff' font-family='Arial' font-size='18' font-weight='bold'%3ESmart TV 43%22%3C/text%3E%3C/svg%3E",
+          gallery: []
+        },
+        {
+          id: 'p3',
+          name: 'Wireless Studio Earbuds',
+          price: 2199,
+          category: 'Fashion & Electronics',
+          sellerName: 'KME Style & Audio Hub',
+          agentCode: 'OM-SL-9920 / AFM-SL-3108',
+          stock: 15,
+          viral: true,
+          views: 510,
+          image: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='240'%3E%3Crect width='400' height='240' fill='%23d97706'/%3E%3Ccircle cx='155' cy='120' r='42' fill='%23ffffff'/%3E%3Ccircle cx='245' cy='120' r='42' fill='%23ffffff'/%3E%3Ctext x='200' y='205' text-anchor='middle' fill='%23ffffff' font-family='Arial' font-size='16' font-weight='bold'%3EAudio Earbuds%3C/text%3E%3C/svg%3E",
+          gallery: []
+        }
+      ],
+      cart: [
+        { productId: 'p1', qty: 1 },
+        { productId: 'p3', qty: 1 }
+      ],
+      order: {
+        id: '#SAL12345678',
+        placedAt: '20 May 2026, 10:30 AM',
+        address: '14 Wilkinson Road, Freetown',
+        deliveryFee: 1000,
+        paymentMethod: 'Orange Money',
+        agentCode: 'OM-SL-8841',
+        riderName: 'Alhaji Kamara',
+        riderPhone: '+232 76 987654',
+        statusStep: 1,
+        rating: 5,
+        reviewText: ''
+      },
+      serviceBookings: [
+        { id: 'srv-1', service: 'Electrical Repair', location: 'Wellington, Freetown', status: 'Confirmed' }
+      ],
+      messages: [
+        { from: 'Tech World Freetown', text: 'Your order #SAL12345678 is being prepared.', time: '2:30 PM' },
+        { from: 'Salora Support', text: 'Need help with Orange Money or Afrimoney agent codes?', time: '1:15 PM' }
+      ],
+      draftGallery: []
+    };
+
+    let state = loadState();
+    let deferredPrompt = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          hostSettings: { ...DEFAULT_STATE.hostSettings, ...(parsed.hostSettings || {}) },
+          order: { ...DEFAULT_STATE.order, ...(parsed.order || {}) }
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Storage quota or error:', e);
+      }
+    }
+
+    const JOURNEY_SCREENS = [
+      { id: 'welcome', label: '1. Welcome / Splash', sub: 'Sign up, log in, or browse as guest' },
+      { id: 'home', label: '2. Home Screen', sub: 'Deals, categories, flash items & viral picks' },
+      { id: 'search', label: '3. Search & Filter', sub: 'Find products by name or category' },
+      { id: 'details', label: '4. Product Details & Buy', sub: 'Orange Money & Afrimoney agent codes' },
+      { id: 'cart', label: '5. Cart', sub: 'Manage quantities & subtotal' },
+      { id: 'checkout', label: '6. Checkout', sub: 'Delivery & payment method selection' },
+      { id: 'tracking_placed', label: '7. Tracking – Placed', sub: 'Order #SAL12345678 progress' },
+      { id: 'tracking_delivery', label: '8. Tracking – Delivery', sub: 'Live rider status & map view' },
+      { id: 'delivered', label: '9. Delivered & Review', sub: 'Confirm delivery & leave rating' },
+      { id: 'account', label: '10. Business Account', sub: 'Business owner sign-in & registration' }
+    ];
+
+    const EXTRA_SCREENS = [
+      { id: 'viral', label: 'Viral Feed (Public)', sub: 'Visible to everyone with or without account' },
+      { id: 'categories', label: 'Categories', sub: 'Browse product departments' },
+      { id: 'services', label: 'Home Services', sub: 'Book electricians, plumbers & technicians' },
+      { id: 'messages', label: 'Messages', sub: 'Chat with sellers & Salora support' },
+      { id: 'seller', label: 'Seller Dashboard', sub: 'Sales stats, orders & listings' },
+      { id: 'add_product', label: 'Add Product (Gallery)', sub: 'Upload phone gallery photos & go viral' },
+      { id: 'host', label: 'Host Control Hub', sub: 'Full app control & business verification' }
+    ];
+
+    const ALL_SCREENS = [...JOURNEY_SCREENS, ...EXTRA_SCREENS];
+
+    function formatLe(amount) {
+      return 'Le ' + Number(amount || 0).toLocaleString();
+    }
+
+    function updateOnlineUI() {
+      const el = document.getElementById('onlineStatus');
+      const isOnline = navigator.onLine;
+      el.textContent = isOnline ? 'Online' : 'Connection Lost';
+      el.classList.toggle('offline', !isOnline);
+    }
+
+    function openInstallModal(customText) {
+      const txt = document.getElementById('installModalText');
+      if (customText) txt.textContent = customText;
+      document.getElementById('installModal').classList.add('open');
+    }
+
+    function closeInstallModal() {
+      document.getElementById('installModal').classList.remove('open');
+    }
+
+    async function triggerInstallApp() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        if (choice.outcome === 'accepted') {
+          openInstallModal('Salora is being installed to your device.');
+        }
+        return;
+      }
+      if (location.protocol === 'file:') {
+        openInstallModal('Direct browser PWA install requires HTTPS (such as GitHub Pages). Upload these files to a GitHub repository with GitHub Pages enabled, then tap Install App.');
+      } else {
+        openInstallModal('Use your browser menu to Install App or Add to Home Screen if the automatic prompt does not appear.');
+      }
+    }
+
+    function goScreen(id) {
+      if (!ALL_SCREENS.some(s => s.id === id)) id = 'home';
+      state.currentScreen = id;
+      saveState();
+      render();
+    }
+
+    function prevScreen() {
+      const idx = ALL_SCREENS.findIndex(s => s.id === state.currentScreen);
+      const prev = idx <= 0 ? ALL_SCREENS.length - 1 : idx - 1;
+      goScreen(ALL_SCREENS[prev].id);
+    }
+
+    function nextScreen() {
+      const idx = ALL_SCREENS.findIndex(s => s.id === state.currentScreen);
+      const next = idx >= ALL_SCREENS.length - 1 ? 0 : idx + 1;
+      goScreen(ALL_SCREENS[next].id);
+    }
+
+    function getProduct(id) {
+      return state.products.find(p => p.id === id) || state.products[0];
+    }
+
+    function getCartSubtotal() {
+      return state.cart.reduce((sum, item) => {
+        const p = state.products.find(x => x.id === item.productId);
+        return sum + (p ? p.price * item.qty : 0);
+      }, 0);
+    }
+
+    function getAgentCodeForMethod(method, productAgentCode) {
+      const base = productAgentCode || 'OM-SL-8841 / AFM-SL-4410';
+      if (method === 'Orange Money') {
+        const match = base.match(/OM-[A-Z0-9-]+/i);
+        return match ? match[0] : 'OM-SL-8841';
+      }
+      if (method === 'Afrimoney') {
+        const match = base.match(/AFM-[A-Z0-9-]+/i);
+        return match ? match[0] : 'AFM-SL-4410';
+      }
+      return 'Cash on Delivery (No Agent Code Needed)';
+    }
+
+    function addToCart(productId, goToCart = false) {
+      const existing = state.cart.find(c => c.productId === productId);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ productId, qty: 1 });
+      saveState();
+      if (goToCart) goScreen('cart');
+      else render();
+    }
+
+    function buyNowWithPayment(productId) {
+      const p = getProduct(productId);
+      const sel = document.getElementById('buyPaymentMethod');
+      const method = sel ? sel.value : 'Orange Money';
+      state.order = {
+        ...state.order,
+        id: '#SAL' + Math.floor(10000000 + Math.random() * 90000000),
+        placedAt: new Date().toLocaleString(),
+        paymentMethod: method,
+        agentCode: getAgentCodeForMethod(method, p.agentCode),
+        statusStep: 0
+      };
+      addToCart(productId, false);
+      saveState();
+      goScreen('tracking_placed');
+    }
+
+    function onBuyMethodChange(productAgentCode) {
+      const method = document.getElementById('buyPaymentMethod').value;
+      const box = document.getElementById('buyAgentPreview');
+      if (!box) return;
+      if (method === 'Orange Money' || method === 'Afrimoney') {
+        box.style.display = 'block';
+        box.innerHTML = `<strong>${method} Seller Agent Code:</strong> <span>${getAgentCodeForMethod(method, productAgentCode)}</span>`;
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    function onCheckoutMethodChange() {
+      const method = document.getElementById('checkoutPaymentMethod').value;
+      const box = document.getElementById('checkoutAgentPreview');
+      if (!box) return;
+      if (method === 'Orange Money' || method === 'Afrimoney') {
+        box.style.display = 'block';
+        box.innerHTML = `<strong>${method} Seller Agent Code:</strong> <span>${getAgentCodeForMethod(method, state.order.agentCode)}</span>`;
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    function placeOrderFromCheckout() {
+      const addr = (document.getElementById('checkoutAddress')?.value || state.order.address).trim();
+      const method = document.getElementById('checkoutPaymentMethod')?.value || 'Cash on Delivery';
+      state.order = {
+        ...state.order,
+        id: '#SAL' + Math.floor(10000000 + Math.random() * 90000000),
+        placedAt: new Date().toLocaleString(),
+        address: addr || state.order.address,
+        paymentMethod: method,
+        agentCode: getAgentCodeForMethod(method, state.order.agentCode),
+        statusStep: 0
+      };
+      state.cart = [];
+      saveState();
+      goScreen('tracking_placed');
+    }
+
+    function handleGalleryFiles(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      files.forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          state.draftGallery.push(e.target.result);
+          saveState();
+          render();
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    function setPrimaryDraftImage(idx) {
+      if (idx <= 0 || idx >= state.draftGallery.length) return;
+      const chosen = state.draftGallery.splice(idx, 1)[0];
+      state.draftGallery.unshift(chosen);
+      saveState();
+      render();
+    }
+
+    function removeDraftImage(idx) {
+      state.draftGallery.splice(idx, 1);
+      saveState();
+      render();
+    }
+
+    function publishProduct(e) {
+      e.preventDefault();
+      if (state.hostSettings.requireBusinessForSelling && !state.businessSession) {
+        alert('Please sign in or register a Business Account first to publish products.');
+        goScreen('account');
+        return;
+      }
+
+      const name = document.getElementById('newProdName').value.trim();
+      const price = Number(document.getElementById('newProdPrice').value || 0);
+      const category = document.getElementById('newProdCategory').value;
+      const stock = Number(document.getElementById('newProdStock').value || 1);
+      const omCode = (document.getElementById('newOmCode').value || 'OM-SL-8841').trim();
+      const afmCode = (document.getElementById('newAfmCode').value || 'AFM-SL-4410').trim();
+      if (!name || price <= 0) return;
+
+      const mainImg = state.draftGallery[0] || getProduct('p1').image;
+      const newProd = {
+        id: 'p-' + Date.now(),
+        name,
+        price,
+        category,
+        sellerName: state.businessSession ? state.businessSession.businessName : 'Salora Seller',
+        agentCode: `${omCode} / ${afmCode}`,
+        stock,
+        viral: state.hostSettings.viralEnabled,
+        views: 1,
+        image: mainImg,
+        gallery: [...state.draftGallery]
+      };
+
+      state.products.unshift(newProd);
+      state.selectedProductId = newProd.id;
+      state.draftGallery = [];
+      saveState();
+      goScreen('viral');
+    }
+
+    function signInOrRegisterBusiness(e) {
+      e.preventDefault();
+      const businessName = document.getElementById('bizName').value.trim();
+      const ownerName = document.getElementById('bizOwner').value.trim();
+      const phone = document.getElementById('bizPhone').value.trim();
+      const category = document.getElementById('bizCategory').value;
+      const omCode = (document.getElementById('bizOmCode').value || 'OM-SL-7710').trim();
+      const afmCode = (document.getElementById('bizAfmCode').value || 'AFM-SL-6620').trim();
+
+      if (!businessName || !ownerName || !phone) return;
+
+      let existing = state.businesses.find(
+        b => b.businessName.toLowerCase() === businessName.toLowerCase() || b.phone === phone
+      );
+
+      if (!existing) {
+        existing = {
+          id: 'biz-' + Date.now(),
+          businessName,
+          ownerName,
+          phone,
+          category,
+          agentCode: `${omCode} / ${afmCode}`,
+          verified: false
+        };
+        state.businesses.unshift(existing);
+      }
+
+      state.businessSession = { ...existing };
+      state.guestBrowsing = false;
+      saveState();
+      render();
+    }
+
+    function logoutBusiness() {
+      state.businessSession = null;
+      saveState();
+      render();
+    }
+
+    function toggleBusinessVerification(bizId) {
+      const biz = state.businesses.find(b => b.id === bizId);
+      if (!biz) return;
+      biz.verified = !biz.verified;
+      if (state.businessSession && state.businessSession.id === bizId) {
+        state.businessSession.verified = biz.verified;
+      }
+      saveState();
+      render();
+    }
+
+    function toggleProductViral(prodId) {
+      const p = state.products.find(x => x.id === prodId);
+      if (!p) return;
+      p.viral = !p.viral;
+      saveState();
+      render();
+    }
+
+    function deleteProduct(prodId) {
+      state.products = state.products.filter(x => x.id !== prodId);
+      if (!state.products.length) state.products = structuredClone(DEFAULT_STATE.products);
+      state.selectedProductId = state.products[0].id;
+      saveState();
+      render();
+    }
+
+    function setOrderStep(step) {
+      state.order.statusStep = Number(step);
+      saveState();
+      render();
+    }
+
+    function saveHostSettings() {
+      state.hostSettings.viralEnabled = document.getElementById('hostViralToggle').checked;
+      state.hostSettings.requireBusinessForSelling = document.getElementById('hostBizGateToggle').checked;
+      state.hostSettings.broadcastMessage = document.getElementById('hostBroadcastInput').value.trim();
+      saveState();
+      render();
+    }
+
+    function resetAllPortalData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(DEFAULT_STATE);
+      render();
+    }
+
+    function renderScreenBody() {
+      const s = state.currentScreen;
+
+      if (s === 'welcome') {
+        return `
+          <div class="card" style="background:linear-gradient(135deg,var(--royal),var(--royal-dark));color:#fff;text-align:center;">
+            <div style="font-size:24px;font-weight:800;color:var(--gold);">Salora</div>
+            <p style="font-size:13px;margin:8px 0 14px;">Buy anything, anytime, anywhere. Viral posts are open to everyone—with or without an account.</p>
+            <div class="stack">
+              <button class="btn-gold" onclick="goScreen('account')">Business Owner Sign In / Register</button>
+              <button class="btn-light" onclick="state.guestBrowsing=true;saveState();goScreen('home')">Continue as Guest</button>
+              <button class="btn-light" onclick="goScreen('viral')">Browse Viral Feed Now</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (s === 'home') {
+        const viralItems = state.products.filter(p => p.viral !== false);
+        return `
+          <div class="row-between">
+            <span class="muted">📍 Freetown, Sierra Leone</span>
+            <button class="btn-outline btn-sm" onclick="goScreen('viral')">Viral (${viralItems.length})</button>
+          </div>
+          <input placeholder="Search products, stores & services..." value="${state.searchQuery}" oninput="state.searchQuery=this.value;saveState()" onkeydown="if(event.key==='Enter')goScreen('search')" />
+          <div class="card" style="background:#1e3a8a;color:#fff;">
+            <div style="font-weight:800;font-size:16px;color:var(--gold);">Big Deals &amp; Viral Drops</div>
+            <div style="font-size:12px;margin:4px 0 10px;">Pay via Cash, Orange Money, or Afrimoney</div>
+            <button class="btn-gold btn-sm" onclick="goScreen('search')">Shop Now</button>
+          </div>
+          <div style="font-weight:700;font-size:13px;">Featured &amp; Viral Listings</div>
+          <div class="stack">
+            ${state.products.map(p => `
+              <div class="card row-between">
+                <div style="display:flex;gap:10px;align-items:center;">
+                  <img src="${p.image}" alt="${p.name}" style="width:56px;height:56px;object-fit:cover;border-radius:8px;" />
+                  <div>
+                    <div style="font-weight:700;font-size:13px;">${p.name}</div>
+                    <div style="color:var(--royal);font-weight:700;font-size:13px;">${formatLe(p.price)}</div>
+                    <div class="muted">${p.sellerName} ${p.viral ? '• <span class="badge badge-warn">VIRAL</span>' : ''}</div>
+                  </div>
+                </div>
+                <button class="btn-royal btn-sm" onclick="state.selectedProductId='${p.id}';saveState();goScreen('details')">View</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (s === 'search') {
+        const q = state.searchQuery.toLowerCase();
+        const filtered = state.products.filter(p =>
+          (!q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q) || p.sellerName.toLowerCase().includes(q)) &&
+          (state.categoryFilter === 'All' || p.category === state.categoryFilter)
+        );
+        return `
+          <div class="grid-2">
+            <input placeholder="Search..." value="${state.searchQuery}" oninput="state.searchQuery=this.value;saveState();render()" />
+            <select onchange="state.categoryFilter=this.value;saveState();render()">
+              <option ${state.categoryFilter==='All'?'selected':''}>All</option>
+              <option ${state.categoryFilter==='Phones & Gadgets'?'selected':''}>Phones & Gadgets</option>
+              <option ${state.categoryFilter==='Electronics'?'selected':''}>Electronics</option>
+              <option ${state.categoryFilter==='Fashion & Electronics'?'selected':''}>Fashion & Electronics</option>
+            </select>
+          </div>
+          <div class="muted">${filtered.length} product(s) found</div>
+          <div class="stack">
+            ${filtered.map(p => `
+              <div class="card row-between">
+                <div>
+                  <div style="font-weight:700;">${p.name}</div>
+                  <div class="muted">${p.category} • ${p.sellerName}</div>
+                  <div style="font-weight:700;color:var(--royal);margin-top:4px;">${formatLe(p.price)}</div>
+                </div>
+                <button class="btn-royal btn-sm" onclick="state.selectedProductId='${p.id}';saveState();goScreen('details')">Open</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (s === 'details') {
+        const p = getProduct(state.selectedProductId);
+        return `
+          <img class="prod-img" src="${p.image}" alt="${p.name}" />
+          <div>
+            <div class="row-between">
+              <h3 style="font-size:17px;">${p.name}</h3>
+              ${p.viral ? '<span class="badge badge-warn">VIRAL POST</span>' : ''}
+            </div>
+            <div style="font-size:18px;font-weight:800;color:var(--royal);margin:4px 0;">${formatLe(p.price)}</div>
+            <div class="muted">Seller: <strong>${p.sellerName}</strong> • Stock: ${p.stock}</div>
+          </div>
+
+          <div class="card" style="background:#f8fafc;">
+            <label for="buyPaymentMethod">Buy Now Payment Method</label>
+            <select id="buyPaymentMethod" onchange="onBuyMethodChange('${p.agentCode}')">
+              <option value="Orange Money" selected>ORANGE MONEY</option>
+              <option value="Afrimoney">AFRIMONEY</option>
+              <option value="Cash on Delivery">Cash on Delivery</option>
+            </select>
+            <div id="buyAgentPreview" class="agent-box">
+              <strong>Orange Money Seller Agent Code:</strong> <span>${getAgentCodeForMethod('Orange Money', p.agentCode)}</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <button class="btn-outline" onclick="addToCart('${p.id}', true)">Add to Cart</button>
+            <button class="btn-gold" onclick="buyNowWithPayment('${p.id}')">Buy Now</button>
+          </div>
+        `;
+      }
+
+      if (s === 'cart') {
+        const subtotal = getCartSubtotal();
+        const fee = subtotal > 0 ? state.order.deliveryFee : 0;
+        return `
+          <div style="font-weight:700;">My Cart (${state.cart.reduce((a,b)=>a+b.qty,0)})</div>
+          ${!state.cart.length ? `<div class="card muted">Your cart is empty. Add an item from Home or Product Details.</div>` : `
+            <div class="stack">
+              ${state.cart.map(item => {
+                const p = getProduct(item.productId);
+                return `
+                  <div class="card row-between">
+                    <div>
+                      <div style="font-weight:700;font-size:13px;">${p.name}</div>
+                      <div class="muted">${formatLe(p.price)} × ${item.qty}</div>
+                    </div>
+                    <div style="display:flex;gap:4px;">
+                      <button class="btn-outline btn-sm" onclick="itemQty('${p.id}', -1)">-</button>
+                      <button class="btn-outline btn-sm" onclick="itemQty('${p.id}', 1)">+</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+          <div class="card" style="background:#f8fafc;">
+            <div class="row-between"><span>Subtotal</span><strong>${formatLe(subtotal)}</strong></div>
+            <div class="row-between"><span>Delivery Fee</span><strong>${formatLe(fee)}</strong></div>
+            <div class="row-between" style="margin-top:6px;font-size:15px;"><span>Total</span><strong style="color:var(--royal);">${formatLe(subtotal + fee)}</strong></div>
+          </div>
+          <button class="btn-gold" onclick="goScreen('checkout')">Proceed to Checkout</button>
+        `;
+      }
+
+      if (s === 'checkout') {
+        const total = getCartSubtotal() + state.order.deliveryFee;
+        return `
+          <div class="field">
+            <label for="checkoutAddress">Delivery Address</label>
+            <input id="checkoutAddress" value="${state.order.address}" />
+          </div>
+          <div class="field">
+            <label for="checkoutPaymentMethod">Payment Method</label>
+            <select id="checkoutPaymentMethod" onchange="onCheckoutMethodChange()">
+              <option value="Orange Money" ${state.order.paymentMethod==='Orange Money'?'selected':''}>ORANGE MONEY</option>
+              <option value="Afrimoney" ${state.order.paymentMethod==='Afrimoney'?'selected':''}>AFRIMONEY</option>
+              <option value="Cash on Delivery" ${state.order.paymentMethod==='Cash on Delivery'?'selected':''}>Cash on Delivery</option>
+            </select>
+            <div id="checkoutAgentPreview" class="agent-box" style="${(state.order.paymentMethod==='Orange Money'||state.order.paymentMethod==='Afrimoney')?'':'display:none;'}">
+              <strong>${state.order.paymentMethod} Seller Agent Code:</strong> <span>${getAgentCodeForMethod(state.order.paymentMethod, state.order.agentCode)}</span>
+            </div>
+          </div>
+          <div class="card" style="background:#f8fafc;">
+            <div class="row-between"><span>Total Amount</span><strong style="color:var(--royal);font-size:16px;">${formatLe(total)}</strong></div>
+          </div>
+          <button class="btn-gold" onclick="placeOrderFromCheckout()">Place Order</button>
+        `;
+      }
+
+      if (s === 'tracking_placed' || s === 'tracking_delivery') {
+        const stages = ['Order Received', 'Seller Preparing Item', 'Out for Delivery', 'Delivered'];
+        return `
+          <div class="card" style="background:#eff6ff;">
+            <div style="font-weight:800;">Order ${state.order.id}</div>
+            <div class="muted">Placed: ${state.order.placedAt}</div>
+            <div class="muted">Payment: <strong>${state.order.paymentMethod}</strong> • Code: <strong>${state.order.agentCode}</strong></div>
+          </div>
+          <div class="stack">
+            ${stages.map((st, idx) => `
+              <div class="card row-between">
+                <span style="font-weight:600;font-size:13px;">${st}</span>
+                <span class="badge ${idx <= state.order.statusStep ? 'badge-ok' : 'badge-warn'}">${idx <= state.order.statusStep ? 'Done' : 'Pending'}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="card">
+            <div style="font-weight:700;font-size:13px;">Rider: ${state.order.riderName}</div>
+            <div class="muted">${state.order.riderPhone} • Destination: ${state.order.address}</div>
+          </div>
+          <button class="btn-royal" onclick="goScreen('${s==='tracking_placed'?'tracking_delivery':'delivered'}')">
+            ${s==='tracking_placed'?'View Delivery & Rider':'Proceed to Delivered Screen'}
+          </button>
+        `;
+      }
+
+      if (s === 'delivered') {
+        return `
+          <div class="card" style="text-align:center;background:#f0fdf4;border-color:#86efac;">
+            <div style="font-size:18px;font-weight:800;color:var(--ok);">Delivered Successfully!</div>
+            <div class="muted">Order ${state.order.id} has arrived.</div>
+          </div>
+          <div class="field">
+            <label>Rate Experience (1–5)</label>
+            <select onchange="state.order.rating=Number(this.value);saveState()">
+              ${[5,4,3,2,1].map(n => `<option value="${n}" ${state.order.rating===n?'selected':''}>${n} Stars</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Review Note</label>
+            <textarea rows="2" placeholder="Write a quick review..." oninput="state.order.reviewText=this.value;saveState()">${state.order.reviewText}</textarea>
+          </div>
+          <button class="btn-gold" onclick="setOrderStep(3);alert('Review saved!');goScreen('home')">Submit Review &amp; Back to Home</button>
+        `;
+      }
+
+      if (s === 'account') {
+        if (state.businessSession) {
+          const biz = state.businesses.find(b => b.id === state.businessSession.id) || state.businessSession;
+          return `
+            <div class="card" style="background:#eff6ff;border-color:#93c5fd;">
+              <div class="row-between">
+                <div>
+                  <div style="font-weight:800;font-size:15px;">${biz.businessName}</div>
+                  <div class="muted">Owner: ${biz.ownerName} • ${biz.phone}</div>
+                </div>
+                <span class="badge ${biz.verified ? 'badge-ok' : 'badge-warn'}">${biz.verified ? 'Verified Business' : 'Pending Host Verification'}</span>
+              </div>
+              <div class="agent-box"><strong>Agent Codes:</strong> ${biz.agentCode}</div>
+            </div>
+            <div class="grid-2">
+              <button class="btn-gold" onclick="goScreen('add_product')">+ Add Product</button>
+              <button class="btn-royal" onclick="goScreen('seller')">Seller Dashboard</button>
+            </div>
+            <button class="btn-outline" onclick="logoutBusiness()">Sign Out Business Account</button>
+          `;
+        }
+
+        return `
+          <div class="card" style="background:#fffbeb;border-color:#fcd34d;">
+            <strong>Business Account Portal</strong>
+            <div class="muted">Account access is strictly for business owners. Anyone can view viral posts and shop without an account.</div>
+          </div>
+          <form onsubmit="signInOrRegisterBusiness(event)">
+            <div class="field">
+              <label for="bizName">Business Name</label>
+              <input id="bizName" required placeholder="e.g. Freetown Mega Mart" />
+            </div>
+            <div class="field">
+              <label for="bizOwner">Business Owner Full Name</label>
+              <input id="bizOwner" required placeholder="Owner name" />
+            </div>
+            <div class="field">
+              <label for="bizPhone">Business Phone Number</label>
+              <input id="bizPhone" required placeholder="+232 76 000000" />
+            </div>
+            <div class="field">
+              <label for="bizCategory">Business Category</label>
+              <select id="bizCategory">
+                <option>Phones & Gadgets</option>
+                <option>Electronics</option>
+                <option>Fashion & Electronics</option>
+                <option>Home Services</option>
+              </select>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="bizOmCode">Orange Money Agent Code</label>
+                <input id="bizOmCode" placeholder="OM-SL-7710" />
+              </div>
+              <div class="field">
+                <label for="bizAfmCode">Afrimoney Agent Code</label>
+                <input id="bizAfmCode" placeholder="AFM-SL-6620" />
+              </div>
+            </div>
+            <button type="submit" class="btn-gold" style="width:100%;">Sign In / Register Business Account</button>
+          </form>
+        `;
+      }
+
+      if (s === 'viral') {
+        const viralList = state.products.filter(p => p.viral !== false);
+        return `
+          <div class="card" style="background:#fef3c7;border-color:#f59e0b;">
+            <strong>Public Viral Feed</strong>
+            <div class="muted">Open to everyone—no account required to view viral posts.</div>
+          </div>
+          <div class="stack">
+            ${viralList.map(p => `
+              <div class="card">
+                <img class="prod-img" src="${p.image}" alt="${p.name}" />
+                <div class="row-between" style="margin-top:8px;">
+                  <div>
+                    <div style="font-weight:800;">${p.name}</div>
+                    <div class="muted">${p.sellerName} • Viral</div>
+                  </div>
+                  <strong style="color:var(--royal);">${formatLe(p.price)}</strong>
+                </div>
+                <div class="grid-2" style="margin-top:10px;">
+                  <button class="btn-royal btn-sm" onclick="state.selectedProductId='${p.id}';saveState();goScreen('details')">Buy / Details</button>
+                  <button class="btn-outline btn-sm" onclick="incrementViews('${p.id}')">Views: ${p.views || 1}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (s === 'categories') {
+        const cats = ['Phones & Gadgets', 'Electronics', 'Fashion & Electronics', 'Groceries', 'Beauty & Health', 'Appliances'];
+        return `
+          <div class="stack">
+            ${cats.map(c => `
+              <div class="card row-between">
+                <strong>${c}</strong>
+                <button class="btn-outline btn-sm" onclick="state.categoryFilter='${c}';saveState();goScreen('search')">Browse</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (s === 'services') {
+        return `
+          <div class="field">
+            <label for="srvSelect">Book Home Service</label>
+            <select id="srvSelect">
+              <option>Electrical Repair</option>
+              <option>Plumbing</option>
+              <option>AC &amp; Generator Servicing</option>
+              <option>Home Cleaning</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="srvLoc">Location</label>
+            <input id="srvLoc" value="Wellington, Freetown" />
+          </div>
+          <button class="btn-gold" onclick="bookService()">Book Service</button>
+          <div class="stack" style="margin-top:8px;">
+            ${state.serviceBookings.map(b => `
+              <div class="card row-between">
+                <div><strong>${b.service}</strong><div class="muted">${b.location}</div></div>
+                <span class="badge badge-ok">${b.status}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (s === 'messages') {
+        return `
+          <div class="stack">
+            ${state.messages.map(m => `
+              <div class="card">
+                <div class="row-between"><strong>${m.from}</strong><span class="muted">${m.time}</span></div>
+                <div style="font-size:13px;margin-top:4px;">${m.text}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="display:flex;gap:6px;margin-top:auto;">
+            <input id="msgInput" placeholder="Type a message..." />
+            <button class="btn-royal" onclick="sendChatMsg()">Send</button>
+          </div>
+        `;
+      }
+
+      if (s === 'seller') {
+        const totalSales = state.products.reduce((sum, p) => sum + p.price * 2, 0);
+        return `
+          <div class="grid-2">
+            <div class="card"><div class="muted">Total Sales</div><strong style="color:var(--royal);">${formatLe(totalSales)}</strong></div>
+            <div class="card"><div class="muted">Active Listings</div><strong>${state.products.length}</strong></div>
+          </div>
+          <div class="card">
+            <div class="row-between">
+              <strong>Order ${state.order.id}</strong>
+              <span class="badge badge-royal">Step ${state.order.statusStep + 1}/4</span>
+            </div>
+            <div class="muted" style="margin:4px 0 8px;">Payment: ${state.order.paymentMethod} (${state.order.agentCode})</div>
+            <button class="btn-gold btn-sm" onclick="setOrderStep((state.order.statusStep+1)%4)">Advance Order Stage</button>
+          </div>
+          <button class="btn-royal" onclick="goScreen('add_product')">+ Add New Product (Phone Gallery)</button>
+        `;
+      }
+
+      if (s === 'add_product') {
+        return `
+          <form onsubmit="publishProduct(event)">
+            <div class="field">
+              <label for="galleryInput">Upload Images from Phone Gallery</label>
+              <input id="galleryInput" type="file" accept="image/*" multiple onchange="handleGalleryFiles(event)" />
+              <div class="muted">Select one or more photos from your phone gallery. First image becomes the main photo.</div>
+            </div>
+
+            ${state.draftGallery.length ? `
+              <div class="thumb-strip">
+                ${state.draftGallery.map((img, idx) => `
+                  <div class="thumb-item">
+                    <img src="${img}" alt="Selected ${idx + 1}" />
+                    <div>${idx === 0 ? 'Main' : 'Photo ' + (idx + 1)}</div>
+                    <div class="thumb-actions">
+                      ${idx > 0 ? `<button type="button" class="btn-outline btn-sm" style="padding:2px 4px;font-size:10px;" onclick="setPrimaryDraftImage(${idx})">Main</button>` : ''}
+                      <button type="button" class="btn-danger btn-sm" style="padding:2px 4px;font-size:10px;" onclick="removeDraftImage(${idx})">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div class="field" style="margin-top:10px;">
+              <label for="newProdName">Product Name</label>
+              <input id="newProdName" required placeholder="e.g. Tecno Camon 30" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="newProdPrice">Price (Le)</label>
+                <input id="newProdPrice" type="number" min="1" required placeholder="4500" />
+              </div>
+              <div class="field">
+                <label for="newProdStock">Stock Qty</label>
+                <input id="newProdStock" type="number" min="1" value="5" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="newProdCategory">Category</label>
+              <select id="newProdCategory">
+                <option>Phones & Gadgets</option>
+                <option>Electronics</option>
+                <option>Fashion & Electronics</option>
+              </select>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="newOmCode">Orange Money Agent Code</label>
+                <input id="newOmCode" value="OM-SL-8841" />
+              </div>
+              <div class="field">
+                <label for="newAfmCode">Afrimoney Agent Code</label>
+                <input id="newAfmCode" value="AFM-SL-4410" />
+              </div>
+            </div>
+            <button type="submit" class="btn-gold" style="width:100%;">Publish &amp; Go Viral</button>
+          </form>
+        `;
+      }
+
+      if (s === 'host') {
+        return `
+          <div class="card" style="background:#0b1936;color:#fff;">
+            <div style="font-weight:800;color:var(--gold);">Host Control Hub</div>
+            <div class="muted" style="color:#cbd5e1;">Full control over viral posts, business verification, orders, and app settings.</div>
+          </div>
+
+          <div class="card stack">
+            <div style="font-weight:700;">App-Wide Host Controls</div>
+            <label style="display:flex;align-items:center;gap:8px;">
+              <input id="hostViralToggle" type="checkbox" style="width:auto;" ${state.hostSettings.viralEnabled?'checked':''} />
+              <span>Auto-publish new products to Public Viral Feed</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;">
+              <input id="hostBizGateToggle" type="checkbox" style="width:auto;" ${state.hostSettings.requireBusinessForSelling?'checked':''} />
+              <span>Require Business Account to list products</span>
+            </label>
+            <div class="field">
+              <label for="hostBroadcastInput">Top Broadcast Banner</label>
+              <input id="hostBroadcastInput" value="${state.hostSettings.broadcastMessage}" />
+            </div>
+            <div class="field">
+              <label for="hostOrderStageSelect">Override Active Order Stage</label>
+              <select id="hostOrderStageSelect" onchange="setOrderStep(this.value)">
+                <option value="0" ${state.order.statusStep===0?'selected':''}>1. Order Received</option>
+                <option value="1" ${state.order.statusStep===1?'selected':''}>2. Seller Preparing Item</option>
+                <option value="2" ${state.order.statusStep===2?'selected':''}>3. Out for Delivery</option>
+                <option value="3" ${state.order.statusStep===3?'selected':''}>4. Delivered</option>
+              </select>
+            </div>
+            <button class="btn-royal" onclick="saveHostSettings()">Save Host Controls</button>
+          </div>
+
+          <div class="card stack">
+            <div style="font-weight:700;">Registered Businesses (${state.businesses.length}) — Verification</div>
+            ${state.businesses.map(b => `
+              <div class="card row-between" style="background:#f8fafc;">
+                <div>
+                  <div style="font-weight:700;font-size:13px;">${b.businessName}</div>
+                  <div class="muted">${b.ownerName} • ${b.phone} • ${b.category}</div>
+                  <div class="muted">Codes: ${b.agentCode}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="badge ${b.verified?'badge-ok':'badge-warn'}" style="margin-bottom:4px;">${b.verified?'Verified':'Unverified'}</div>
+                  <button class="btn-gold btn-sm" onclick="toggleBusinessVerification('${b.id}')">${b.verified?'Unverify':'Verify'}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="card stack">
+            <div style="font-weight:700;">Catalog &amp; Viral Moderation (${state.products.length})</div>
+            ${state.products.map(p => `
+              <div class="card row-between" style="background:#f8fafc;">
+                <div>
+                  <strong style="font-size:13px;">${p.name}</strong>
+                  <div class="muted">${formatLe(p.price)} • ${p.viral?'Viral':'Standard'}</div>
+                </div>
+                <div style="display:flex;gap:4px;">
+                  <button class="btn-outline btn-sm" onclick="toggleProductViral('${p.id}')">${p.viral?'Unviral':'Viral'}</button>
+                  <button class="btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Del</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <button class="btn-danger" onclick="resetAllPortalData()">Reset All Portal Data</button>
+        `;
+      }
+
+      return '';
+    }
+
+    function incrementViews(prodId) {
+      const p = state.products.find(x => x.id === prodId);
+      if (p) {
+        p.views = (p.views || 1) + 1;
+        saveState();
+        render();
+      }
+    }
+
+    function itemQty(productId, delta) {
+      const idx = state.cart.findIndex(c => c.productId === productId);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      saveState();
+      render();
+    }
+
+    function bookService() {
+      const service = document.getElementById('srvSelect').value;
+      const location = document.getElementById('srvLoc').value.trim() || 'Freetown';
+      state.serviceBookings.unshift({ id: 'srv-' + Date.now(), service, location, status: 'Booked' });
+      saveState();
+      render();
+    }
+
+    function sendChatMsg() {
+      const inp = document.getElementById('msgInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      state.messages.push({ from: state.businessSession ? state.businessSession.businessName : 'Visitor', text: txt, time: 'Now' });
+      inp.value = '';
+      saveState();
+      render();
+    }
+
+    function renderNav() {
+      document.getElementById('journeyNav').innerHTML = JOURNEY_SCREENS.map(s => `
+        <button class="nav-btn ${state.currentScreen===s.id?'active':''}" onclick="goScreen('${s.id}')">
+          <span>${s.label}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('extraNav').innerHTML = EXTRA_SCREENS.map(s => `
+        <button class="nav-btn ${state.currentScreen===s.id?'active':''}" onclick="goScreen('${s.id}')">
+          <span>${s.label}</span>
+        </button>
+      `).join('');
+    }
+
+    function render() {
+      updateOnlineUI();
+      renderNav();
+
+      const banner = document.getElementById('broadcastBanner');
+      if (state.hostSettings.broadcastMessage) {
+        banner.style.display = 'block';
+        banner.textContent = state.hostSettings.broadcastMessage;
+      } else {
+        banner.style.display = 'none';
+      }
+
+      const meta = ALL_SCREENS.find(x => x.id === state.currentScreen) || JOURNEY_SCREENS[1];
+      document.getElementById('screenTitle').textContent = meta.label;
+      document.getElementById('screenSubtitle').textContent = meta.sub;
+      document.getElementById('phoneBody').innerHTML = renderScreenBody();
+    }
+
+    window.addEventListener('online', updateOnlineUI);
+    window.addEventListener('offline', updateOnlineUI);
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      openInstallModal('Salora has been installed to your device.');
+    });
+
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    document.getElementById('installAppBtn').addEventListener('click', triggerInstallApp);
+    render();
+  </script>
+</body>
+</html>
